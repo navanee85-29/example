@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF CHATBOT | AI Assistant</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#090914;
+--card:#17172b;
+--text:#fff;
+--muted:#aaa6c5;
+--purple:#9b72ff;
+--pink:#ed70d1;
+--cyan:#65d9ff;
+}
+body{
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+min-height:100vh;
+overflow-x:hidden;
+}
+body.light{
+--bg:#f5f4fc;
+--card:#fff;
+--text:#19152c;
+--muted:#716d86;
+}
+.ambient{
+position:fixed;
+inset:0;
+z-index:-1;
+overflow:hidden;
+}
+.orb{
+position:absolute;
+width:300px;
+height:300px;
+border-radius:50%;
+filter:blur(90px);
+opacity:.2;
+animation:float 10s infinite alternate;
+}
+.orb.one{background:#8b5cf6;top:5%;left:-100px}
+.orb.two{background:#ec4899;right:-100px;top:40%}
+.orb.three{background:#0ea5e9;bottom:-100px;left:40%}
+@keyframes float{
+from{transform:translateY(0)}
+to{transform:translateY(60px)}
+}
+@keyframes fade{
+from{opacity:0;transform:translateY(20px)}
+to{opacity:1;transform:translateY(0)}
+}
+@keyframes shine{
+to{background-position:200% center}
+}
+.container{
+max-width:1450px;
+margin:auto;
+padding:20px;
+}
+.navbar{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:15px 20px;
+background:var(--card);
+border:1px solid #ffffff18;
+border-radius:18px;
+}
+.logo{
+display:flex;
+align-items:center;
+gap:12px;
+font-weight:bold;
+letter-spacing:2px;
+}
+.logo-icon{
+width:43px;
+height:43px;
+display:grid;
+place-items:center;
+border-radius:14px;
+font-size:23px;
+background:linear-gradient(135deg,#8158e8,#ec70c9);
+}
+.nav-actions{
+display:flex;
+gap:10px;
+}
+button{
+cursor:pointer;
+}
+.icon-btn{
+background:#ffffff0c;
+border:1px solid #ffffff20;
+color:var(--text);
+padding:11px;
+border-radius:12px;
+}
+.hero{
+text-align:center;
+padding:65px 10px 40px;
+animation:fade 1s;
+}
+.tag{
+display:inline-block;
+padding:10px 18px;
+border:1px solid #9b72ff55;
+border-radius:30px;
+color:#cbb8ff;
+font-size:12px;
+letter-spacing:2px;
+}
+.hero h1{
+font-size:clamp(40px,7vw,75px);
+margin:22px 0;
+font-weight:900;
+}
+.gradient{
+background:linear-gradient(90deg,#a78bfa,#f0a0dc,#70d9ff);
+background-size:200%;
+-webkit-background-clip:text;
+color:transparent;
+animation:shine 5s linear infinite;
+}
+.hero p{
+color:var(--muted);
+line-height:1.8;
+max-width:650px;
+margin:auto;
+}
+.features{
+display:flex;
+justify-content:center;
+flex-wrap:wrap;
+gap:12px;
+margin-top:25px;
+}
+.feature{
+padding:10px 15px;
+border:1px solid #ffffff20;
+border-radius:30px;
+color:var(--muted);
+font-size:12px;
+}
+.workspace{
+display:grid;
+grid-template-columns:300px 1fr;
+gap:20px;
+animation:fade 1.2s;
+}
+.panel{
+background:var(--card);
+border:1px solid #ffffff18;
+border-radius:22px;
+overflow:hidden;
+}
+.sidebar{
+padding:22px;
+}
+.heading{
+font-size:11px;
+letter-spacing:2px;
+color:var(--muted);
+margin-bottom:15px;
+}
+.upload{
+border:2px dashed #9b72ff77;
+border-radius:18px;
+padding:30px 15px;
+text-align:center;
+background:#9b72ff10;
+transition:.3s;
+}
+.upload:hover{
+border-color:#65d9ff;
+transform:translateY(-4px);
+}
+.upload-icon{
+font-size:45px;
+margin-bottom:15px;
+}
+.upload h3{
+margin-bottom:10px;
+}
+.upload p{
+color:var(--muted);
+font-size:12px;
+line-height:1.7;
+}
+.primary{
+background:linear-gradient(120deg,#8158e8,#c45bd1);
+border:0;
+color:white;
+padding:12px 20px;
+border-radius:12px;
+margin-top:18px;
+font-weight:bold;
+transition:.3s;
+}
+.primary:hover{
+transform:scale(1.06);
+box-shadow:0 0 25px #9b72ff77;
+}
+.file-card{
+display:none;
+padding:12px;
+margin-top:15px;
+border:1px solid #ffffff20;
+border-radius:12px;
+align-items:center;
+gap:12px;
+}
+.file-card.show{display:flex}
+.pdf-icon{
+background:#ff667722;
+color:#ff8296;
+padding:12px;
+border-radius:10px;
+font-weight:bold;
+}
+.file-info{flex:1;min-width:0}
+.file-info strong{
+font-size:12px;
+overflow-wrap:anywhere;
+}
+.file-info p{
+font-size:10px;
+color:var(--muted);
+margin-top:5px;
+}
+.remove{
+background:none;
+border:0;
+color:var(--text);
+font-size:20px;
+}
+.quick{
+margin-top:30px;
+}
+.quick button{
+width:100%;
+padding:13px;
+margin-bottom:9px;
+background:#ffffff08;
+border:1px solid #ffffff15;
+color:var(--muted);
+border-radius:12px;
+text-align:left;
+transition:.3s;
+}
+.quick button:hover{
+border-color:#9b72ff;
+color:var(--text);
+transform:translateX(5px);
+}
+.privacy{
+margin-top:35px;
+padding-top:20px;
+border-top:1px solid #ffffff20;
+font-size:11px;
+color:var(--muted);
+line-height:1.8;
+}
+.chat{
+display:flex;
+flex-direction:column;
+min-height:650px;
+}
+.chat-header{
+padding:18px 22px;
+border-bottom:1px solid #ffffff15;
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+.assistant{
+display:flex;
+align-items:center;
+gap:12px;
+}
+.avatar{
+width:43px;
+height:43px;
+display:grid;
+place-items:center;
+border-radius:14px;
+background:linear-gradient(135deg,#8158e8,#c45bd1);
+font-size:20px;
+}
+.assistant h3{font-size:14px}
+.assistant p{
+color:#6ce6b0;
+font-size:11px;
+margin-top:5px;
+}
+.chat-body{
+flex:1;
+padding:25px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+.welcome{
+margin:auto;
+text-align:center;
+max-width:550px;
+animation:fade 1s;
+}
+.welcome-icon{
+font-size:60px;
+margin-bottom:20px;
+}
+.welcome h2{
+font-size:26px;
+margin-bottom:12px;
+}
+.welcome p{
+color:var(--muted);
+font-size:13px;
+line-height:1.8;
+}
+.suggestions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+margin-top:25px;
+}
+.suggestion{
+padding:17px;
+background:#ffffff08;
+border:1px solid #ffffff20;
+border-radius:13px;
+color:var(--text);
+text-align:left;
+transition:.3s;
+}
+.suggestion:hover{
+border-color:#9b72ff;
+transform:translateY(-4px);
+}
+.suggestion strong{
+display:block;
+margin-bottom:8px;
+font-size:12px;
+}
+.suggestion span{
+color:var(--muted);
+font-size:10px;
+}
+.message{
+display:flex;
+gap:10px;
+max-width:85%;
+animation:fade .3s;
+}
+.message.user{
+align-self:flex-end;
+flex-direction:row-reverse;
+}
+.message-avatar{
+width:32px;
+height:32px;
+flex-shrink:0;
+border-radius:10px;
+background:#9b72ff33;
+display:grid;
+place-items:center;
+}
+.bubble{
+padding:13px 16px;
+background:#ffffff0b;
+border:1px solid #ffffff18;
+border-radius:4px 15px 15px 15px;
+font-size:13px;
+line-height:1.7;
+overflow-wrap:anywhere;
+white-space:pre-wrap;
+}
+.message.user .bubble{
+background:linear-gradient(135deg,#8158e855,#c45bd155);
+border-radius:15px 4px 15px 15px;
+}
+.composer-area{
+padding:18px;
+border-top:1px solid #ffffff18;
+}
+.composer{
+display:flex;
+align-items:flex-end;
+gap:10px;
+padding:10px 12px;
+border:1px solid #ffffff25;
+border-radius:16px;
+background:#ffffff08;
+}
+textarea{
+width:100%;
+resize:none;
+max-height:110px;
+min-height:28px;
+background:transparent;
+border:0;
+outline:none;
+color:var(--text);
+font-size:13px;
+}
+textarea::placeholder{color:var(--muted)}
+.send{
+width:42px;
+height:42px;
+flex-shrink:0;
+border:0;
+border-radius:12px;
+background:linear-gradient(135deg,#8158e8,#c45bd1);
+color:white;
+font-size:20px;
+}
+.send:hover{transform:scale(1.08)}
+.hint{
+display:flex;
+justify-content:space-between;
+color:var(--muted);
+font-size:10px;
+margin-top:10px;
+}
+.typing{
+display:flex;
+gap:5px;
+padding:5px;
+}
+.typing span{
+width:7px;
+height:7px;
+border-radius:50%;
+background:#a78bfa;
+animation:blink 1s infinite;
+}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{
+50%{opacity:.2;transform:translateY(-5px)}
+}
+.footer{
+text-align:center;
+padding:30px;
+color:var(--muted);
+font-size:11px;
+}
+.toast{
+position:fixed;
+bottom:25px;
+left:50%;
+transform:translateX(-50%);
+background:#25213d;
+padding:13px 20px;
+border-radius:12px;
+opacity:0;
+transition:.3s;
+pointer-events:none;
+z-index:10;
+font-size:12px;
+}
+.toast.show{opacity:1}
+@media(max-width:800px){
+.workspace{grid-template-columns:1fr}
+.chat{min-height:600px}
+.sidebar{order:2}
+.chat{order:1}
+.hero{padding-top:40px}
+}
+@media(max-width:500px){
+.container{padding:10px}
+.navbar{padding:12px}
+.suggestions{grid-template-columns:1fr}
+.chat-body{padding:15px}
+.message{max-width:96%}
+.hint{font-size:9px}
+}
+</style>
+</head>
+
+<body>
+<div class="ambient">
+<div class="orb one"></div>
+<div class="orb two"></div>
+<div class="orb three"></div>
+</div>
+
+<div class="container">
+
+<header class="navbar">
+<div class="logo">
+<div class="logo-icon">✦</div>
+<div>
+<div>PDF CHATBOT</div>
+<small style="color:gray">AI DOCUMENT ASSISTANT</small>
+</div>
+</div>
+<div class="nav-actions">
+<button class="icon-btn" onclick="toggleTheme()">☼</button>
+<button class="icon-btn" onclick="clearChat()">↻</button>
+</div>
+</header>
+
+<section class="hero">
+<div class="tag">✧ YOUR DOCUMENTS, NOW INTELLIGENT</div>
+<h1>Talk to your PDFs.<br>
+<span class="gradient">Discover More.</span></h1>
+<p>
+Upload your PDF documents, ask questions and discover important
+information with your intelligent document assistant.
+</p>
+<div class="features">
+<div class="feature">✦ Smart PDF Chat</div>
+<div class="feature">⌁ Instant Answers</div>
+<div class="feature">◈ AI Assistant</div>
+<div class="feature">↗ Modern Workspace</div>
+</div>
+</section>
+
+<main class="workspace">
+
+<aside class="panel sidebar">
+
+<div class="heading">01 / DOCUMENT UPLOAD</div>
+
+<div class="upload" id="dropZone">
+<div class="upload-icon">⇧</div>
+<h3>Upload Your PDF</h3>
+<p>Drag and drop your PDF here<br>or browse your device</p>
+<button class="primary" onclick="document.getElementById('fileInput').click()">
+Choose PDF ＋
+</button>
+<input type="file" id="fileInput" accept=".pdf,application/pdf" hidden>
+</div>
+
+<div class="file-card" id="fileCard">
+<div class="pdf-icon">PDF</div>
+<div class="file-info">
+<strong id="fileName"></strong>
+<p id="fileSize"></p>
+</div>
+<button class="remove" onclick="removeFile()">×</button>
+</div>
+
+<div class="quick">
+<div class="heading">02 / QUICK QUESTIONS</div>
+<button onclick="quickAsk('Summarize this PDF')">✧ Summarize this PDF</button>
+<button onclick="quickAsk('Find important points')">◎ Find important points</button>
+<button onclick="quickAsk('Explain the main topic')">⌁ Explain main topic</button>
+<button onclick="quickAsk('Create questions and answers')">▤ Create Q&A</button>
+</div>
+
+<div class="privacy">
+◈ DOCUMENT WORKSPACE<br>
+Your frontend is ready. Connect a backend to process PDFs using AI.
+</div>
+
+</aside>
+
+<section class="panel chat">
+
+<div class="chat-header">
+<div class="assistant">
+<div class="avatar">✦</div>
+<div>
+<h3>Nova — PDF Assistant</h3>
+<p id="status">● Ready to help</p>
+</div>
+</div>
+<button class="icon-btn" onclick="clearChat()">＋</button>
+</div>
+
+<div class="chat-body" id="chatBody">
+
+<div class="welcome" id="welcome">
+<div class="welcome-icon">✧</div>
+<h2>What would you like to know?</h2>
+<p>
+Your AI document assistant is ready.
+Upload a PDF and start asking questions.
+</p>
+
+<div class="suggestions">
+<button class="suggestion" onclick="quickAsk('Give me a short summary')">
+<strong>✦ Quick Summary</strong>
+<span>Understand your document</span>
+</button>
+<button class="suggestion" onclick="quickAsk('List important definitions')">
+<strong>⌘ Key Definitions</strong>
+<span>Find important terms</span>
+</button>
+<button class="suggestion" onclick="quickAsk('Explain step by step')">
+<strong>◈ Simple Explanation</strong>
+<span>Learn easily</span>
+</button>
+<button class="suggestion" onclick="quickAsk('Create five quiz questions')">
+<strong>▤ Study Questions</strong>
+<span>Test your knowledge</span>
+</button>
+</div>
+</div>
+
+</div>
+
+<div class="composer-area">
+<form class="composer" id="chatForm">
+<textarea id="question" placeholder="Ask anything about your PDF..." rows="1"></textarea>
+<button class="send" type="submit">➤</button>
+</form>
+<div class="hint">
+<span>↵ Enter to send · Shift + Enter for new line</span>
+<span>AI Assistant</span>
+</div>
+</div>
+
+</section>
+</main>
+
+<footer class="footer">
+✦ PDF CHATBOT · AI DOCUMENT ASSISTANT · SMARTER READING
+</footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/*
+Connect your backend here.
+Do not put secret API keys in frontend JavaScript.
+*/
+const API_BASE = "";
+const UPLOAD_ENDPOINT = "/api/upload";
+const CHAT_ENDPOINT = "/api/chat";
+
+let selectedFile = null;
+let documentId = null;
+let busy = false;
+
+const fileInput = document.getElementById("fileInput");
+const fileCard = document.getElementById("fileCard");
+const chatBody = document.getElementById("chatBody");
+const question = document.getElementById("question");
+const status = document.getElementById("status");
+
+function notify(message){
+const toast = document.getElementById("toast");
+toast.textContent = message;
+toast.classList.add("show");
+clearTimeout(window.toastTimer);
+window.toastTimer = setTimeout(()=>{
+toast.classList.remove("show");
+},2500);
+}
+
+function toggleTheme(){
+document.body.classList.toggle("light");
+}
+
+function clearChat(){
+chatBody.innerHTML = `
+<div class="welcome" id="welcome">
+<div class="welcome-icon">✧</div>
+<h2>What would you like to know?</h2>
+<p>Your AI document assistant is ready. Upload a PDF and start asking questions.</p>
+<div class="suggestions">
+<button class="suggestion" onclick="quickAsk('Give me a short summary')"><strong>✦ Quick Summary</strong><span>Understand your document</span></button>
+<button class="suggestion" onclick="quickAsk('List important definitions')"><strong>⌘ Key Definitions</strong><span>Find important terms</span></button>
+<button class="suggestion" onclick="quickAsk('Explain step by step')"><strong>◈ Simple Explanation</strong><span>Learn easily</span></button>
+<button class="suggestion" onclick="quickAsk('Create five quiz questions')"><strong>▤ Study Questions</strong><span>Test your knowledge</span></button>
+</div>
+</div>`;
+}
+
+function formatSize(size){
+if(size < 1024) return size+" B";
+if(size < 1048576) return (size/1024).toFixed(1)+" KB";
+return (size/1048576).toFixed(2)+" MB";
+}
+
+function selectPDF(file){
+if(!file) return;
+
+if(file.type !== "application/pdf" &&
+!file.name.toLowerCase().endsWith(".pdf")){
+notify("Please select a PDF file.");
+return;
+}
+
+selectedFile = file;
+documentId = null;
+
+document.getElementById("fileName").textContent = file.name;
+document.getElementById("fileSize").textContent = formatSize(file.size);
+fileCard.classList.add("show");
+
+status.textContent = "● PDF selected";
+notify("PDF selected successfully!");
+
+uploadPDF(file);
+}
+
+fileInput.addEventListener("change",function(){
+selectPDF(this.files[0]);
+});
+
+function removeFile(){
+selectedFile = null;
+documentId = null;
+fileInput.value = "";
+fileCard.classList.remove("show");
+status.textContent = "● Ready to help";
+notify("PDF removed.");
+}
+
+async function uploadPDF(file){
+if(!API_BASE){
+notify("Connect your backend to process this PDF.");
+return;
+}
+
+const formData = new FormData();
+formData.append("file",file);
+
+status.textContent = "● Uploading PDF...";
+
+try{
+const response = await fetch(API_BASE+UPLOAD_ENDPOINT,{
+method:"POST",
+body:formData
+});
+
+if(!response.ok) throw new Error("Upload failed");
+
+const data = await response.json();
+documentId = data.document_id || data.id;
+
+status.textContent = "● PDF uploaded successfully";
+notify("PDF uploaded!");
+}catch(error){
+status.textContent = "● Upload failed";
+notify("Check your backend connection.");
+}
+}
+
+const dropZone = document.getElementById("dropZone");
+
+dropZone.addEventListener("dragover",function(event){
+event.preventDefault();
+this.style.borderColor="#65d9ff";
+});
+
+dropZone.addEventListener("dragleave",function(){
+this.style.borderColor="#9b72ff77";
+});
+
+dropZone.addEventListener("drop",function(event){
+event.preventDefault();
+this.style.borderColor="#9b72ff77";
+selectPDF(event.dataTransfer.files[0]);
+});
+
+function addMessage(text,type){
+const welcome = document.getElementById("welcome");
+if(welcome) welcome.remove();
+
+const row = document.createElement("div");
+row.className = "message "+type;
+
+const avatar = document.createElement("div");
+avatar.className = "message-avatar";
+avatar.textContent = type==="user" ? "●" : "✦";
+
+const bubble = document.createElement("div");
+bubble.className = "bubble";
+bubble.textContent = text;
+
+row.appendChild(avatar);
+row.appendChild(bubble);
+
+chatBody.appendChild(row);
+chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function showTyping(){
+const row = document.createElement("div");
+row.className = "message";
+row.id = "typing";
+
+const avatar = document.createElement("div");
+avatar.className = "message-avatar";
+avatar.textContent = "✦";
+
+const bubble = document.createElement("div");
+bubble.className = "bubble";
+
+bubble.innerHTML = `
+<div class="typing">
+<span></span><span></span><span></span>
+</div>`;
+
+row.appendChild(avatar);
+row.appendChild(bubble);
+chatBody.appendChild(row);
+chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+async function getAIResponse(text){
+if(!API_BASE){
+return "Your PDF CHATBOT frontend is working! To receive real AI answers from your uploaded PDF, connect your Google Colab or other backend server. Set API_BASE in the JavaScript code.";
+}
+
+const response = await fetch(API_BASE+CHAT_ENDPOINT,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+question:text,
+document_id:documentId
+})
+});
+
+if(!response.ok) throw new Error("Server error");
+
+const data = await response.json();
+return data.answer || data.response || "No answer received.";
+}
+
+async function sendMessage(text){
+text = text.trim();
+
+if(!text || busy) return;
+
+if(!selectedFile){
+notify("First upload your PDF!");
+return;
+}
+
+addMessage(text,"user");
+question.value = "";
+
+busy = true;
+status.textContent = "● Thinking...";
+
+showTyping();
+
+try{
+const answer = await getAIResponse(text);
+
+const typing = document.getElementById("typing");
+if(typing) typing.remove();
+
+addMessage(answer,"assistant");
+status.textContent = "● Ready to help";
+
+}catch(error){
+const typing = document.getElementById("typing");
+if(typing) typing.remove();
+
+addMessage("Unable to connect to the AI server. Please check your backend.","assistant");
+status.textContent = "● Connection error";
+}finally{
+busy = false;
+}
+}
+
+document.getElementById("chatForm").addEventListener("submit",function(event){
+event.preventDefault();
+sendMessage(question.value);
+});
+
+question.addEventListener("keydown",function(event){
+if(event.key==="Enter" && !event.shiftKey){
+event.preventDefault();
+sendMessage(question.value);
+}
+});
+
+function quickAsk(text){
+question.value = text;
+if(selectedFile){
+sendMessage(text);
+}else{
+notify("Upload your PDF first!");
+}
+}
+</script>
+
+</body>
+</html>
